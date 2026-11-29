@@ -1,3 +1,5 @@
+import { TABAN } from './utils.js'
+
 const rotalar = []
 let temizlikFn = null
 
@@ -27,13 +29,16 @@ export function rota(desen, isleyici) {
 }
 
 export async function git(yol, { degistir = false } = {}) {
-  if (degistir) history.replaceState({}, '', yol)
-  else history.pushState({}, '', yol)
+  const hedef = `${TABAN}${yol.startsWith('/') ? yol : '/' + yol}`
+  if (degistir) history.replaceState({}, '', hedef)
+  else history.pushState({}, '', hedef)
   await ciz()
 }
 
 export async function ciz() {
-  const yol = location.pathname.replace(/\/+$/, '') || '/'
+  let ham = location.pathname
+  if (TABAN && ham.startsWith(TABAN)) ham = ham.slice(TABAN.length)
+  const yol = ham.replace(/\/+$/, '') || '/'
 
   if (typeof temizlikFn === 'function') {
     try {
@@ -59,7 +64,7 @@ export async function ciz() {
       app.innerHTML = `<div class="sayfa"><div class="cam hata-kart">
         <h2>Bir şeyler ters gitti</h2>
         <p>${e?.message || 'Bilinmeyen hata'}</p>
-        <a class="btn btn-ikincil" href="/" data-link>Ana sayfaya dön</a>
+        <a class="btn btn-ikincil" href="${TABAN}/" data-link>Ana sayfaya dön</a>
       </div></div>`
     }
     window.scrollTo({ top: 0 })
@@ -68,7 +73,7 @@ export async function ciz() {
 
   app.innerHTML = `<div class="sayfa"><div class="cam hata-kart">
     <h2>Sayfa bulunamadı</h2>
-    <a class="btn btn-ikincil" href="/" data-link>Ana sayfaya dön</a>
+    <a class="btn btn-ikincil" href="${TABAN}/" data-link>Ana sayfaya dön</a>
   </div></div>`
 }
 
@@ -80,7 +85,9 @@ export function baslat() {
     const href = a.getAttribute('href')
     if (!href || !href.startsWith('/')) return
     e.preventDefault()
-    git(href)
+    let hedef = href
+    if (TABAN && hedef.startsWith(TABAN)) hedef = hedef.slice(TABAN.length) || '/'
+    git(hedef)
   })
 
   window.addEventListener('popstate', ciz)

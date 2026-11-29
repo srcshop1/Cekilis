@@ -1,15 +1,15 @@
 import { cekilisleriGetir } from '../lib/api.js'
-import { esc, kalanSure, sayacMetni } from '../lib/utils.js'
+import { esc, kalanSure, sayacMetni, url } from '../lib/utils.js'
 
 export async function anaSayfa(el) {
   el.innerHTML = `
     <div class="sayfa">
       <header class="marka-bar">
-        <a href="/" data-link class="marka">
+        <a href="${url('/')}" data-link class="marka">
           <span class="marka-ikon">🎉</span>
           <span class="marka-ad">Çekiliş</span>
         </a>
-        <a href="/yetkili" data-link class="mini-link">Yetkili</a>
+        <a href="${url('/yetkili')}" data-link class="mini-link">Yetkili</a>
       </header>
 
       <section class="hero">
@@ -53,10 +53,10 @@ export async function anaSayfa(el) {
           <p>${esc(e.message)}</p>
           ${
             kurulumMu
-              ? `<a class="btn btn-birincil btn-kucuk" href="/kurulum.sql" target="_blank" rel="noreferrer">
+              ? `<a class="btn btn-birincil btn-kucuk" href="${url('/kurulum.sql')}" target="_blank" rel="noreferrer">
                    Kurulum SQL'ini aç
                  </a>`
-              : '<a class="btn btn-ikincil btn-kucuk" href="/" data-link>Tekrar dene</a>'
+              : '<a class="btn btn-ikincil btn-kucuk" href="${url('/')}" data-link>Tekrar dene</a>'
           }
         </div>`
     } finally {
@@ -84,7 +84,7 @@ export async function anaSayfa(el) {
               ${bitti ? 'Sona erdi' : sayacMetni(k)}
             </span>
           </div>
-          <a class="btn ${bitti ? 'btn-ikincil' : 'btn-birincil'}" href="/c/${c.id}" data-link>
+          <a class="btn ${bitti ? 'btn-ikincil' : 'btn-birincil'}" href="${url(`/c/${c.id}`)}" data-link>
             ${bitti ? 'Sonucu gör' : 'Katıl'} <span class="ok">→</span>
           </a>
         </div>

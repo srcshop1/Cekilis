@@ -111,7 +111,10 @@ $$;
 -- ------------------------------------------------------- HERKESE AÇIK API --
 
 -- Koda sahip kişi çekilişe katılır (tek kullanımlık kod)
-create or replace function public.cekilis_katil(p_kod text)
+-- p_cekilis verilirse kodun o çekilişe ait olduğu da doğrulanır.
+drop function if exists public.cekilis_katil(text);
+
+create or replace function public.cekilis_katil(p_kod text, p_cekilis uuid default null)
 returns jsonb
 language plpgsql
 security definer
@@ -135,6 +138,14 @@ begin
 
   if not found then
     return jsonb_build_object('ok', false, 'mesaj', 'Böyle bir kod bulunamadı. Kodu kontrol et.');
+  end if;
+
+  -- kod yalnızca oluşturulduğu çekilişte geçerlidir
+  if p_cekilis is not null and v_kayit.cekilis_id <> p_cekilis then
+    return jsonb_build_object(
+      'ok', false,
+      'mesaj', 'Bu kod başka bir çekilişe ait. Lütfen kodun ait olduğu çekilişe gir.'
+    );
   end if;
 
   if v_kayit.kullanildi then

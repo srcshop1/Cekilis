@@ -20,6 +20,7 @@ import {
   kopyala,
   sayacMetni,
   sureDakikayaCevir,
+  url,
 } from '../lib/utils.js'
 
 const SIFRE_ANAHTAR = 'cekilis_admin_sifre'
@@ -54,7 +55,7 @@ export async function yetkiliSayfasi(el) {
   el.innerHTML = `
     <div class="sayfa">
       <header class="marka-bar">
-        <a href="/" data-link class="mini-link">← Site</a>
+        <a href="${url('/')}" data-link class="mini-link">← Site</a>
         <span class="marka">
           <span class="marka-ikon">🔐</span>
           <span class="marka-ad">Yetkili Paneli</span>
@@ -513,7 +514,7 @@ export async function yetkiliSayfasi(el) {
     })
 
     detay.querySelector('#d-sonuc')?.addEventListener('click', () => {
-      location.href = `/c/${seciliId}`
+      location.href = url(`/c/${seciliId}`)
     })
 
     detay.querySelector('#d-sil')?.addEventListener('click', async () => {

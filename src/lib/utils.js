@@ -1,3 +1,14 @@
+/* ------------------------------- ADRESLER ------------------------------- */
+
+// Uygulama alt dizinde yayınlanabilir (GitHub Pages → /Cekilis/)
+export const TABAN = ((import.meta.env && import.meta.env.BASE_URL) || '/').replace(/\/+$/, '')
+
+/** Site içi adresi taban yolla birlikte üretir: '/yetkili' → '/Cekilis/yetkili' */
+export function url(yol = '/') {
+  const temiz = yol.startsWith('/') ? yol : '/' + yol
+  return `${TABAN}${temiz}`
+}
+
 /* ------------------------------- ZAMAN ------------------------------- */
 
 export function kalanSure(bitis) {

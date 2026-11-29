@@ -70,7 +70,8 @@ export async function katilimcilariGetir(cekilisId) {
   return data || []
 }
 
-export const katil = (kod) => rpc('cekilis_katil', { p_kod: kod })
+export const katil = (kod, cekilisId) =>
+  rpc('cekilis_katil', { p_kod: kod, p_cekilis: cekilisId || null })
 
 export const kazananlariHesapla = (id) => rpc('cekilis_kazananlari_hesapla', { p_id: id })
 

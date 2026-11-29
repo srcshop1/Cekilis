@@ -8,6 +8,7 @@ import {
   kodBicimle,
   konfeti,
   sayacMetni,
+  url,
 } from '../lib/utils.js'
 
 const katilimAnahtari = (id) => `cekilis_katildi_${id}`
@@ -16,12 +17,12 @@ export async function cekilisSayfasi(el, { id }) {
   el.innerHTML = `
     <div class="sayfa">
       <header class="marka-bar">
-        <a href="/" data-link class="mini-link">← Çekilişler</a>
-        <a href="/" data-link class="marka">
+        <a href="${url('/')}" data-link class="mini-link">← Çekilişler</a>
+        <a href="${url('/')}" data-link class="marka">
           <span class="marka-ikon">🎉</span>
           <span class="marka-ad">Çekiliş</span>
         </a>
-        <a href="/yetkili" data-link class="mini-link">Yetkili</a>
+        <a href="${url('/yetkili')}" data-link class="mini-link">Yetkili</a>
       </header>
 
       <section class="cekilis-baslik-kart cam">
@@ -95,7 +96,7 @@ export async function cekilisSayfasi(el, { id }) {
         <div class="kazanan-liste" id="kazanan-liste"></div>
         <div class="kazanan-butonlar">
           <button class="btn btn-birincil" id="tekrar-oynat">Tekrar oynat</button>
-          <a class="btn btn-ikincil" href="/" data-link>Kapat</a>
+          <a class="btn btn-ikincil" href="${url('/')}" data-link>Kapat</a>
         </div>
       </div>
     </div>
@@ -235,7 +236,7 @@ export async function cekilisSayfasi(el, { id }) {
         el.innerHTML = `<div class="sayfa"><div class="cam hata-kart">
           <h2>Çekiliş bulunamadı</h2>
           <p>Bu çekiliş silinmiş veya bağlantı hatalı olabilir.</p>
-          <a class="btn btn-ikincil" href="/" data-link>Ana sayfaya dön</a>
+          <a class="btn btn-ikincil" href="${url('/')}" data-link>Ana sayfaya dön</a>
         </div></div>`
         durdu = true
         return
@@ -303,7 +304,7 @@ export async function cekilisSayfasi(el, { id }) {
     mesaj.textContent = ''
 
     try {
-      const sonuc = await katil(kod)
+      const sonuc = await katil(kod, id)
       if (sonuc?.ok) {
         mesaj.className = 'mesaj mesaj-basari'
         mesaj.textContent = `🎉 ${sonuc.mesaj} Kodun: ${sonuc.kod}`
