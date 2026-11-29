@@ -2,67 +2,22 @@
 <html lang="tr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cekilis — Supabase Bağlantı Testi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Çekiliş — Şansını Dene</title>
+    <meta name="theme-color" content="#08060f" />
+    <meta
+      name="description"
+      content="Kodunla katıl, canlı çarkın dönüşünü izle. Tek kullanımlık kodlarla adil çekiliş."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8E%89%3C/text%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <main class="container">
-      <h1>🎉 Cekilis</h1>
-      <p class="subtitle">Supabase bağlantı testi</p>
-
-      <section class="card">
-        <h2>0. Yapılandırma</h2>
-        <p id="configInfo" class="config">Kontrol ediliyor...</p>
-      </section>
-
-      <section class="card">
-        <h2>1. Bağlantıyı Test Et</h2>
-        <button id="testBtn">Bağlantıyı Test Et</button>
-        <p id="testResult" class="result"></p>
-
-        <div id="sqlBlok" class="sql-wrap" style="display: none">
-          <pre><code>create table public.katilimcilar (
-  id bigint generated always as identity primary key,
-  isim text not null,
-  email text not null,
-  created_at timestamptz default now()
-);
-
-alter table public.katilimcilar enable row level security;
-
-create policy "Herkes okuyabilir" on public.katilimcilar
-  for select using (true);
-
-create policy "Herkes ekleyebilir" on public.katilimcilar
-  for insert with check (true);</code></pre>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>2. Katılımcı Ekle (Örnek)</h2>
-        <form id="katilimForm">
-          <input type="text" id="isim" placeholder="Ad Soyad" required />
-          <input type="email" id="email" placeholder="E-posta" required />
-          <button type="submit">Katıl</button>
-        </form>
-        <p id="formResult" class="result"></p>
-      </section>
-
-      <section class="card">
-        <h2>3. Katılımcı Listesi</h2>
-        <button id="listeBtn">Listeyi Yenile</button>
-        <ul id="katilimciListesi"></ul>
-      </section>
-
-      <p class="hint">
-        Kurulum adımları için
-        <a href="https://github.com/srcshop1/Cekilis/blob/main/SUPABASE_REHBER.md" target="_blank" rel="noreferrer">
-          SUPABASE_REHBER.md
-        </a>
-        dosyasına bak.
-      </p>
-    </main>
+    <div id="app"></div>
+    <div id="toast-alani"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
