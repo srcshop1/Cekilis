@@ -45,11 +45,19 @@ export async function anaSayfa(el) {
       durum.textContent = veri.length ? `${veri.length} çekiliş` : ''
     } catch (e) {
       durum.textContent = ''
+      const kurulumMu = e?.kod === 'KURULUM'
       liste.innerHTML = `
         <div class="bos-durum cam hata-durum">
           <div class="bos-ikon">⚠️</div>
-          <h3>Verilere ulaşılamadı</h3>
+          <h3>${kurulumMu ? 'Kurulum eksik' : 'Verilere ulaşılamadı'}</h3>
           <p>${esc(e.message)}</p>
+          ${
+            kurulumMu
+              ? `<a class="btn btn-birincil btn-kucuk" href="/kurulum.sql" target="_blank" rel="noreferrer">
+                   Kurulum SQL'ini aç
+                 </a>`
+              : '<a class="btn btn-ikincil btn-kucuk" href="/" data-link>Tekrar dene</a>'
+          }
         </div>`
     } finally {
       yukleniyor = false
