@@ -21,9 +21,13 @@ Bu rehber, **GitHub üzerinde barındırılacak bir siteyi Supabase'e nasıl ba�
 
 1. Sol menüden **Project Settings (⚙️) → API** bölümüne git.
 2. Burada 2 tane değer göreceksin:
-   - **Project URL** → Örn: `https://abcdefghijklmnop.supabase.co`
-   - **anon public key** → Uzun bir JWT anahtarı (herkese açık ama güvenli, RLS ile korunur)
+   - **Project URL** → Örn: `https://abcdefghijklmnop.supabase.co` (sonunda `/rest/v1/` **olmaz**)
+   - **Anahtar** → iki biçimden biri çıkabilir:
+     - Eski arayüz: `anon` / `public` → `eyJhbGciOi...` (JWT)
+     - Yeni arayüz: `sb_publishable_...` (publishable key — anon'un yeni adı). `@supabase/supabase-js` v2.49+ bunu destekler.
 3. Bu ikisini kopyala. Bunlar koduna yazacağın tek şeyler.
+
+> 🔎 Anahtarı bulamıyorsan en kolay yol: Dashboard'da sağ üstteki yeşil **Connect** butonu → **App Frameworks** sekmesi. Oradaki kod örneğinde `supabaseKey` yazan değer aradığın anahtardır.
 
 > ⚠️ **service_role key'i ASLA frontend koduna yazma!** O sadece sunucu tarafında kullanılır. Biz her zaman `anon` key kullanacağız.
 
