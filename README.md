@@ -105,7 +105,20 @@ veriyi tazeler, yani başka bir cihazdan katılan kişi sende de görünür.
 
 ## Yayına alma
 
-### Vercel (önerilen)
+### GitHub Pages
+
+Repo'da hazır bir Actions iş akışı var: `.github/workflows/pages.yml`.
+
+**Tek seferlik ayar:** Repo → **Settings → Pages → Build and deployment → Source** →
+**GitHub Actions** seç.
+
+Sonrasında her `push` otomatik derlenip yayınlanır:
+`https://KULLANICI.github.io/Cekilis/`
+
+> Alt dizinde yayınlandığı için `BASE_PATH=/Cekilis/` ile derlenir; bu iş akışı içinde ayarlı.
+> `/yetkili` gibi adresler `404.html` yönlendirmesiyle doğrudan açılır.
+
+### Vercel
 
 1. [vercel.com](https://vercel.com) → **Add New → Project** → `srcshop1/Cekilis` reposunu seç
 2. **Environment Variables** kısmına `VITE_SUPABASE_URL` ve `VITE_SUPABASE_ANON_KEY` ekle

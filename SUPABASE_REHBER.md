@@ -65,7 +65,15 @@ update public.ayarlar set deger = 'yeni-sifre' where anahtar = 'admin_sifre';
 
 ---
 
-## 5. GitHub → yayına alma (Vercel)
+## 5. GitHub Pages ile yayına alma
+
+1. Repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**
+2. Her `push` otomatik derlenir ve yayınlanır
+3. Adres: `https://KULLANICI.github.io/Cekilis/`
+
+İş akışı `.github/workflows/pages.yml` içinde. `BASE_PATH=/Cekilis/` ayarı orada yapılır.
+
+## 6. GitHub → Vercel ile yayına alma
 
 1. [vercel.com](https://vercel.com) → GitHub ile giriş → **Add New → Project**
 2. `srcshop1/Cekilis` reposunu seç
@@ -81,7 +89,7 @@ update public.ayarlar set deger = 'yeni-sifre' where anahtar = 'admin_sifre';
 
 ---
 
-## 6. GitHub ile kullanıcı girişi (opsiyonel)
+## 7. GitHub ile kullanıcı girişi (opsiyonel)
 
 Bu projede giriş sistemi **yok** (istenen tasarım böyle). İleride istersen:
 
@@ -92,7 +100,7 @@ Bu projede giriş sistemi **yok** (istenen tasarım böyle). İleride istersen:
 
 ---
 
-## 7. Sık karşılaşılan hatalar
+## 8. Sık karşılaşılan hatalar
 
 | Hata | Çözüm |
 |---|---|
@@ -100,5 +108,6 @@ Bu projede giriş sistemi **yok** (istenen tasarım böyle). İleride istersen:
 | "Şifre hatalı" | `ayarlar` tablosundaki `admin_sifre` değerini kontrol et |
 | "Kod üretilemedi" | Nadiren kod çakışması; tekrar dene |
 | Çark dönmüyor | Süre bitmemiş; panelden "Çekilişi Şimdi Bitir" |
-| Sayfa boş | `.env` yok veya `npm install` yapılmamış |
+| Sayfa boş (yayında) | Pages kaynağı "Deploy from a branch" ise derlenmemiş kod sunulur → **GitHub Actions** yap |
+| Sayfa boş (yerelde) | `.env` yok veya `npm install` yapılmamış |
 | `row-level security` hatası | Şema güncel değil; `schema.sql`'i tekrar çalıştır |
