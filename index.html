@@ -14,10 +14,115 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8E%89%3C/text%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="/src/style.css" />
+    <style>
+      /* JS yüklenmeden önce görünen iskelet — beyaz ekran yerine bilgi verir */
+      html {
+        background: #08060f;
+        color: #ece9f7;
+        font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      }
+      #on-yukleme {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 24px;
+        z-index: 1;
+      }
+      #on-yukleme .k {
+        display: grid;
+        gap: 10px;
+        justify-items: center;
+        max-width: 420px;
+      }
+      #on-yukleme .t {
+        font-size: 34px;
+        filter: drop-shadow(0 6px 18px rgba(251, 191, 36, 0.5));
+      }
+      #on-yukleme .m {
+        font-size: 14px;
+        color: #a6a0c2;
+        line-height: 1.6;
+      }
+      #hata-kutusu {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        z-index: 9999;
+        display: none;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #2a0e14;
+        border: 1px solid rgba(248, 113, 113, 0.5);
+        color: #fecaca;
+        font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 45vh;
+        overflow: auto;
+      }
+    </style>
   </head>
   <body>
+    <div id="on-yukleme">
+      <div class="k">
+        <div class="t">🎉</div>
+        <div class="m" id="on-yukleme-mesaj">Yükleniyor…</div>
+      </div>
+    </div>
+
     <div id="app"></div>
     <div id="toast-alani"></div>
+    <pre id="hata-kutusu"></pre>
+
+    <noscript>
+      <div style="padding: 24px; text-align: center; color: #fecaca">
+        Bu site için JavaScript gerekiyor. Tarayıcı ayarlarından JavaScript'i aç.
+      </div>
+    </noscript>
+
+    <script>
+      // --- Görünür hata yakalayıcı: beyaz ekran yerine hatayı göster ---
+      ;(function () {
+        var kutu = document.getElementById('hata-kutusu')
+        var mesaj = document.getElementById('on-yukleme-mesaj')
+        var gosterildi = false
+
+        function goster(baslik, detay) {
+          if (gosterildi) return
+          gosterildi = true
+          kutu.style.display = 'block'
+          kutu.textContent = baslik + '\n\n' + (detay || '')
+          if (mesaj) mesaj.textContent = 'Bir hata oluştu — aşağıdaki kutuya bak.'
+        }
+
+        window.addEventListener('error', function (e) {
+          if (e && e.target && e.target.tagName === 'SCRIPT') {
+            goster('Dosya yüklenemedi: ' + (e.target.src || ''), 'Sunucu bu dosyayı bulamadı (404 olabilir).')
+            return
+          }
+          goster('JavaScript hatası', (e && (e.message || e.error)) + '\n' + (e && e.filename ? e.filename + ':' + e.lineno : ''))
+        })
+
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e && e.reason
+          goster('Beklenmeyen hata', (r && (r.stack || r.message)) || String(r))
+        })
+
+        // 6 saniye içinde uygulama çizilmezse bilgi ver
+        setTimeout(function () {
+          var app = document.getElementById('app')
+          if (app && app.children.length === 0 && !gosterildi) {
+            goster(
+              'Uygulama yüklenemedi',
+              'Adres: ' + location.href + '\nBu genelde eski önbellek veya dosya yolu hatasıdır.\nSayfayı Ctrl+Shift+R ile yenile. Sorun sürerse /saglik.html adresini aç.'
+            )
+          }
+        }, 6000)
+      })()
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

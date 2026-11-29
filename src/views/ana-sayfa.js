@@ -1,5 +1,5 @@
 import { cekilisleriGetir } from '../lib/api.js'
-import { esc, kalanSure, sayacMetni, url } from '../lib/utils.js'
+import { esc, kalanSure, sayacMetni, url, YAPI_ZAMANI } from '../lib/utils.js'
 
 export async function anaSayfa(el) {
   el.innerHTML = `
@@ -26,6 +26,8 @@ export async function anaSayfa(el) {
           <div class="iskelet cam"></div>
         </div>
       </section>
+
+      <p class="surum">yapı: ${YAPI_ZAMANI}</p>
     </div>
   `
 

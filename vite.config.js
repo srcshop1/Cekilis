@@ -48,6 +48,11 @@ function yayinDosyalari() {
 export default defineConfig({
   // GitHub Pages: BASE_PATH=/Cekilis/   •   Vercel/yerel: boş bırak → '/'
   base: process.env.BASE_PATH || '/',
+  define: {
+    __YAPI_ZAMANI__: JSON.stringify(
+      new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC'
+    ),
+  },
   plugins: [yayinDosyalari()],
   server: {
     host: '0.0.0.0',

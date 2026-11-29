@@ -1481,3 +1481,11 @@ textarea {
   margin: auto;
   height: fit-content;
 }
+
+.surum {
+  text-align: center;
+  font-size: 11px;
+  color: #4b4568;
+  margin-top: 28px;
+  letter-spacing: 0.04em;
+}

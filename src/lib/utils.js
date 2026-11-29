@@ -1,3 +1,9 @@
+/* ------------------------------- SÜRÜM ------------------------------- */
+
+// Vite derleme sırasında doldurur; hangi sürümün yayında olduğunu gösterir
+export const YAPI_ZAMANI =
+  typeof __YAPI_ZAMANI__ !== 'undefined' ? __YAPI_ZAMANI__ : 'geliştirme'
+
 /* ------------------------------- ADRESLER ------------------------------- */
 
 // Uygulama alt dizinde yayınlanabilir (GitHub Pages → /Cekilis/)

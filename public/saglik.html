@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sağlık Kontrolü — Çekiliş</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #08060f;
+        color: #ece9f7;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        text-align: center;
+      }
+      .kutu {
+        max-width: 480px;
+        padding: 32px;
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.05);
+        display: grid;
+        gap: 12px;
+        justify-items: center;
+      }
+      h1 { font-size: 26px; }
+      .iyi { color: #34d399; font-weight: 800; font-size: 40px; }
+      p { color: #a6a0c2; font-size: 14px; line-height: 1.6; }
+      code {
+        background: rgba(255, 255, 255, 0.08);
+        padding: 2px 6px;
+        border-radius: 5px;
+        font-size: 13px;
+      }
+      a {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 11px 20px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #8b6dff, #6d4bf0);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 700;
+      }
+      ul { text-align: left; font-size: 13px; color: #a6a0c2; line-height: 1.8; }
+    </style>
+  </head>
+  <body>
+    <div class="kutu">
+      <div class="iyi">✓</div>
+      <h1>Sunucu çalışıyor</h1>
+      <p>
+        Bu sayfa <b>hiç JavaScript kullanmadan</b> açıldı. Yani dosyalar GitHub Pages'te
+        doğru şekilde yayında.
+      </p>
+      <p>Adres: <code id="adres"></code></p>
+      <ul>
+        <li>Bu sayfa görünüyorsa sorun yayında değil, uygulamanın JS'inde.</li>
+        <li>Ana sayfa açılmıyorsa tarayıcı önbelleğini temizle (Ctrl+Shift+R).</li>
+      </ul>
+      <a href="./">Ana sayfaya git</a>
+    </div>
+    <script>
+      document.getElementById('adres').textContent = location.href
+    </script>
+  </body>
+</html>

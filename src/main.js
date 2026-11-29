@@ -7,4 +7,8 @@ rota('/', anaSayfa)
 rota('/c/:id', cekilisSayfasi)
 rota('/yetkili', yetkiliSayfasi)
 
-baslat()
+const iskelet = document.getElementById('on-yukleme')
+baslat().finally(() => {
+  // Uygulama çizildiyse "Yükleniyor…" iskeletini kaldır
+  if (iskelet && document.getElementById('app')?.children.length) iskelet.remove()
+})
