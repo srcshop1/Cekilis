@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cekilis — Supabase Bağlantı Testi</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>🎉 Cekilis</h1>
+      <p class="subtitle">Supabase bağlantı testi</p>
+
+      <section class="card">
+        <h2>1. Bağlantıyı Test Et</h2>
+        <button id="testBtn">Bağlantıyı Test Et</button>
+        <p id="testResult" class="result"></p>
+      </section>
+
+      <section class="card">
+        <h2>2. Katılımcı Ekle (Örnek)</h2>
+        <form id="katilimForm">
+          <input type="text" id="isim" placeholder="Ad Soyad" required />
+          <input type="email" id="email" placeholder="E-posta" required />
+          <button type="submit">Katıl</button>
+        </form>
+        <p id="formResult" class="result"></p>
+      </section>
+
+      <section class="card">
+        <h2>3. Katılımcı Listesi</h2>
+        <button id="listeBtn">Listeyi Yenile</button>
+        <ul id="katilimciListesi"></ul>
+      </section>
+
+      <p class="hint">
+        Kurulum adımları için
+        <a href="https://github.com/srcshop1/Cekilis/blob/main/SUPABASE_REHBER.md" target="_blank" rel="noreferrer">
+          SUPABASE_REHBER.md
+        </a>
+        dosyasına bak.
+      </p>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
