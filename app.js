@@ -63,6 +63,16 @@
   let authMode = getStored(AUTH_MODE_STORAGE, 'bearer') === 'bearer' ? 'bearer' : 'api-key';
   let authModeManuallySet = false;
   let modelId = getStored(MODEL_STORAGE, DEFAULT_MODEL) || DEFAULT_MODEL;
+
+  // Mert AI issues sk-ai tokens for its Claude Code-compatible Bearer endpoint.
+  // Repair settings saved by the earlier direct-Anthropic version automatically.
+  if (/^sk-ai-/i.test(apiKey.trim())) {
+    apiBaseUrl = DEFAULT_BASE_URL;
+    authMode = 'bearer';
+    setStored(BASE_URL_STORAGE, apiBaseUrl);
+    setStored(AUTH_MODE_STORAGE, authMode);
+  }
+
   let activeSessionId = '';
   let sessions = [];
   let pendingFiles = [];
@@ -1028,9 +1038,16 @@
         $('#apiBaseUrlInput').focus();
         return;
       }
-      const newAuthMode = authModeManuallySet
+      let newAuthMode = authModeManuallySet
         ? ($('#authModeSelect').value === 'bearer' ? 'bearer' : 'api-key')
         : (newBaseUrl !== apiBaseUrl ? suggestedAuthMode(newBaseUrl) : authMode);
+      if (/^sk-ai-/i.test(newKey)) {
+        newBaseUrl = DEFAULT_BASE_URL;
+        newAuthMode = 'bearer';
+        $('#apiBaseUrlInput').value = newBaseUrl;
+        $('#authModeSelect').value = newAuthMode;
+        updateAuthModeUI();
+      }
       if (!newKey) {
         errorBox.textContent = newAuthMode === 'bearer' ? 'Devam etmek için Bearer token değerini gir.' : 'Devam etmek için API anahtarını gir.';
         errorBox.hidden = false;
