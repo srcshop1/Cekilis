@@ -1,9 +1,10 @@
-name: Siteyi Yayınla (GitHub Pages)
+name: Claude sohbetini GitHub Pages'e yayınla
 
 on:
   push:
     branches:
       - main
+      - arena/3b6bf8c8-cekilis
       - arena/bbd71fb9-cekilis
   workflow_dispatch:
 
@@ -17,40 +18,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Derle
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-
-      - name: Bağımlılıkları kur
-        run: npm ci
-
-      - name: Derle
-        run: npm run build
-        env:
-          # GitHub Pages alt dizinde yayınlandığı için taban yol
-          BASE_PATH: /Cekilis/
-          # Secret tanımlıysa o kullanılır, yoksa aşağıdaki herkese açık değerler
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://ezgalrirvhlqephlzzhf.supabase.co' }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'sb_publishable_FIF4EJ0IxYokPESZusO_uA_-bHyydrd' }}
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
   deploy:
-    name: Yayınla
-    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
+      - name: Kaynak kodu al
+        uses: actions/checkout@v4
+      - name: Pages ayarlarını doğrula
+        uses: actions/configure-pages@v5
+      - name: Yalnızca sohbet uygulamasını hazırla
+        run: |
+          mkdir -p _site
+          cp index.html styles.css app.js _site/
+      - name: Sohbet uygulamasını yükle
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: GitHub Pages'e yayınla
+        id: deployment
         uses: actions/deploy-pages@v4

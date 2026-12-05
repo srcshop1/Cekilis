@@ -1,128 +1,172 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Çekiliş — Şansını Dene</title>
-    <meta name="theme-color" content="#08060f" />
-    <meta
-      name="description"
-      content="Kodunla katıl, canlı çarkın dönüşünü izle. Tek kullanımlık kodlarla adil çekiliş."
-    />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8E%89%3C/text%3E%3C/svg%3E"
-    />
-    <link rel="stylesheet" href="/src/style.css" />
-    <style>
-      /* JS yüklenmeden önce görünen iskelet — beyaz ekran yerine bilgi verir */
-      html {
-        background: #08060f;
-        color: #ece9f7;
-        font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
-      }
-      #on-yukleme {
-        position: fixed;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        text-align: center;
-        padding: 24px;
-        z-index: 1;
-      }
-      #on-yukleme .k {
-        display: grid;
-        gap: 10px;
-        justify-items: center;
-        max-width: 420px;
-      }
-      #on-yukleme .t {
-        font-size: 34px;
-        filter: drop-shadow(0 6px 18px rgba(251, 191, 36, 0.5));
-      }
-      #on-yukleme .m {
-        font-size: 14px;
-        color: #a6a0c2;
-        line-height: 1.6;
-      }
-      #hata-kutusu {
-        position: fixed;
-        left: 12px;
-        right: 12px;
-        bottom: 12px;
-        z-index: 9999;
-        display: none;
-        padding: 14px 16px;
-        border-radius: 12px;
-        background: #2a0e14;
-        border: 1px solid rgba(248, 113, 113, 0.5);
-        color: #fecaca;
-        font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
-        white-space: pre-wrap;
-        word-break: break-word;
-        max-height: 45vh;
-        overflow: auto;
-      }
-    </style>
-  </head>
-  <body>
-    <div id="on-yukleme">
-      <div class="k">
-        <div class="t">🎉</div>
-        <div class="m" id="on-yukleme-mesaj">Yükleniyor…</div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf8">
+  <meta name="description" content="Claude Opus 5.5 ile kişisel, dosya destekli yapay zekâ sohbeti.">
+  <title>Claude · Opus 5.5</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar" aria-label="Sohbet menüsü">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none"><path d="M20 3.5 23.7 16.3 36.5 20l-12.8 3.7L20 36.5l-3.7-12.8L3.5 20l12.8-3.7L20 3.5Z" fill="currentColor"/><path d="m31.3 4.8 1.4 4.9 4.9 1.4-4.9 1.4-1.4 4.9-1.4-4.9-4.9-1.4 4.9-1.4 1.4-4.9Z" fill="currentColor"/></svg>
+        </div>
+        <div class="brand-copy">
+          <span class="brand-name">Claude</span>
+          <span class="brand-model">Opus 5.5</span>
+        </div>
+        <button class="icon-button sidebar-close" id="sidebarClose" type="button" aria-label="Menüyü kapat"></button>
       </div>
-    </div>
 
-    <div id="app"></div>
-    <div id="toast-alani"></div>
-    <pre id="hata-kutusu"></pre>
+      <button class="new-chat-button" id="newChatButton" type="button">
+        <span class="new-chat-icon" id="newChatIcon"></span>
+        <span>Yeni sohbet</span>
+        <kbd>⌘ K</kbd>
+      </button>
 
-    <noscript>
-      <div style="padding: 24px; text-align: center; color: #fecaca">
-        Bu site için JavaScript gerekiyor. Tarayıcı ayarlarından JavaScript'i aç.
+      <div class="sidebar-section">
+        <div class="section-heading"><span>SOHBETLER</span><span class="section-dot"></span></div>
+        <nav class="thread-list" id="threadList" aria-label="Son sohbetler"></nav>
+        <div class="empty-thread-note" id="emptyThreadNote">Sohbetlerin burada görünecek.</div>
       </div>
-    </noscript>
 
-    <script>
-      // --- Görünür hata yakalayıcı: beyaz ekran yerine hatayı göster ---
-      ;(function () {
-        var kutu = document.getElementById('hata-kutusu')
-        var mesaj = document.getElementById('on-yukleme-mesaj')
-        var gosterildi = false
+      <div class="sidebar-spacer"></div>
 
-        function goster(baslik, detay) {
-          if (gosterildi) return
-          gosterildi = true
-          kutu.style.display = 'block'
-          kutu.textContent = baslik + '\n\n' + (detay || '')
-          if (mesaj) mesaj.textContent = 'Bir hata oluştu — aşağıdaki kutuya bak.'
-        }
+      <div class="sidebar-local-note">
+        <span class="local-note-icon" id="localNoteIcon"></span>
+        <span>Mesajların doğrudan Anthropic'e gönderilir.</span>
+      </div>
+      <button class="settings-nav" id="settingsButton" type="button">
+        <span class="settings-nav-icon" id="settingsNavIcon"></span>
+        <span class="settings-nav-copy"><strong>API ayarları</strong><small id="sidebarKeyStatus">API anahtarı ekle</small></span>
+        <span class="settings-nav-arrow" id="settingsArrow"></span>
+      </button>
+      <div class="sidebar-version">KİŞİSEL ÇALIŞMA ALANIN</div>
+    </aside>
 
-        window.addEventListener('error', function (e) {
-          if (e && e.target && e.target.tagName === 'SCRIPT') {
-            goster('Dosya yüklenemedi: ' + (e.target.src || ''), 'Sunucu bu dosyayı bulamadı (404 olabilir).')
-            return
-          }
-          goster('JavaScript hatası', (e && (e.message || e.error)) + '\n' + (e && e.filename ? e.filename + ':' + e.lineno : ''))
-        })
+    <div class="mobile-shade" id="mobileShade" hidden></div>
 
-        window.addEventListener('unhandledrejection', function (e) {
-          var r = e && e.reason
-          goster('Beklenmeyen hata', (r && (r.stack || r.message)) || String(r))
-        })
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="mobileMenu" type="button" aria-label="Menüyü aç"></button>
+          <div class="crumb"><span>Claude</span><span class="crumb-divider">/</span><strong id="activeTitle">Yeni sohbet</strong></div>
+        </div>
+        <div class="topbar-right">
+          <div class="model-pill"><span class="model-pulse"></span><span>Opus 5.5</span></div>
+          <button class="api-status" id="apiStatusButton" type="button">
+            <span class="api-status-dot" id="apiStatusDot"></span>
+            <span id="apiStatusText">API key ekle</span>
+          </button>
+          <button class="icon-button top-settings" id="topSettingsButton" type="button" aria-label="API ayarları"></button>
+        </div>
+      </header>
 
-        // 6 saniye içinde uygulama çizilmezse bilgi ver
-        setTimeout(function () {
-          var app = document.getElementById('app')
-          if (app && app.children.length === 0 && !gosterildi) {
-            goster(
-              'Uygulama yüklenemedi',
-              'Adres: ' + location.href + '\nBu genelde eski önbellek veya dosya yolu hatasıdır.\nSayfayı Ctrl+Shift+R ile yenile. Sorun sürerse /saglik.html adresini aç.'
-            )
-          }
-        }, 6000)
-      })()
-    </script>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+      <section class="conversation" id="conversation" aria-label="Sohbet">
+        <div class="welcome" id="welcome">
+          <div class="welcome-content">
+            <div class="welcome-eyebrow"><span class="eyebrow-star" id="eyebrowStar"></span><span>CLAUDE OPUS 5.5</span><span class="eyebrow-divider"></span><span>FİKİRDEN DOSYAYA</span></div>
+            <h1>Bugün neyi<br><em>birlikte</em> yapıyoruz?</h1>
+            <p class="welcome-copy">Düşüncelerini keşfet, bir şeyler üret ya da dosyalarını incelet. Nereden başlayacağımızı sen seç.</p>
+
+            <div class="setup-card" id="setupCard">
+              <div class="setup-icon" id="setupIcon"></div>
+              <div class="setup-copy"><strong>Önce API anahtarını ekle</strong><span>Kendi Anthropic hesabınla güvenli şekilde sohbete başla.</span></div>
+              <button class="setup-action" id="setupButton" type="button">Anahtar ekle <span id="setupArrow"></span></button>
+            </div>
+
+            <div class="suggestion-heading">BİR YERDEN BAŞLA</div>
+            <div class="suggestion-grid" id="suggestionGrid">
+              <button class="suggestion-card" type="button" data-prompt="Bu fikri birlikte netleştirelim: ">
+                <span class="suggestion-icon idea-icon" id="ideaIcon"></span>
+                <span class="suggestion-text"><strong>Bir fikri geliştir</strong><small>Aklındaki düşünceyi netleştir, bir sonraki adımı bul.</small></span>
+                <span class="suggestion-arrow" id="cardArrow1"></span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Eklediğim dosyaları incele ve önemli noktaları özetle.">
+                <span class="suggestion-icon files-icon" id="filesIcon"></span>
+                <span class="suggestion-text"><strong>Dosyalarla çalış</strong><small>PDF, görsel, kod ve metinleri birlikte incele.</small></span>
+                <span class="suggestion-arrow" id="cardArrow2"></span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Bana temiz, anlaşılır ve iyi belgelenmiş bir çözüm hazırla: ">
+                <span class="suggestion-icon code-icon" id="codeIcon"></span>
+                <span class="suggestion-text"><strong>Bir şey üret</strong><small>Kod, plan, taslak veya indirilebilir bir dosya oluştur.</small></span>
+                <span class="suggestion-arrow" id="cardArrow3"></span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Bu konuyu bana adım adım, sade bir dille açıkla: ">
+                <span class="suggestion-icon learn-icon" id="learnIcon"></span>
+                <span class="suggestion-text"><strong>Yeni bir şey öğren</strong><small>Karmaşık konuları anlaşılır parçalara ayır.</small></span>
+                <span class="suggestion-arrow" id="cardArrow4"></span>
+              </button>
+            </div>
+            <div class="welcome-footnote"><span class="footnote-shield" id="shieldIcon"></span><span>Anahtarın bu tarayıcıda saklanır. Sohbetler doğrudan Anthropic API'sine gönderilir.</span></div>
+          </div>
+        </div>
+
+        <div class="messages" id="messages" hidden></div>
+      </section>
+
+      <div class="composer-zone" id="composerZone">
+        <div class="drop-overlay" id="dropOverlay" hidden><span id="dropIcon"></span><strong>Dosyaları buraya bırak</strong><small>Her tür dosyayı ekleyebilirsin</small></div>
+        <div class="composer-wrap">
+          <div class="pending-files" id="pendingFiles" aria-live="polite"></div>
+          <div class="composer" id="composer">
+            <textarea id="promptInput" rows="1" placeholder="Claude'a bir şey sor..." aria-label="Mesajını yaz" spellcheck="true"></textarea>
+            <div class="composer-toolbar">
+              <div class="composer-tools">
+                <button class="attach-button" id="attachButton" type="button"><span id="attachIcon"></span><span>Dosya ekle</span></button>
+                <span class="toolbar-divider"></span>
+                <span class="attachment-hint">PDF · görsel · metin · diğer dosyalar</span>
+              </div>
+              <div class="composer-actions">
+                <span class="send-shortcut">Gönder <kbd>↵</kbd></span>
+                <button class="send-button" id="sendButton" type="button" aria-label="Mesajı gönder" disabled></button>
+              </div>
+            </div>
+          </div>
+          <div class="composer-disclaimer">Claude yanıtlarında hata yapabilir. Önemli bilgileri kontrol et.</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <input class="visually-hidden" id="fileInput" type="file" multiple>
+
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-topline"><span class="modal-mark" id="modalMark"></span><button class="icon-button modal-close" id="closeSettingsButton" type="button" aria-label="Kapat"></button></div>
+      <div class="modal-heading">
+        <div class="modal-eyebrow">BAĞLANTI AYARLARI</div>
+        <h2 id="settingsTitle">Kendi anahtarın,<br><em>kendi alanın.</em></h2>
+        <p>Anthropic API anahtarını ekle. Anahtar bu tarayıcıda kalır ve yalnızca Anthropic'e istek gönderirken kullanılır.</p>
+      </div>
+      <form id="settingsForm">
+        <label class="field-label" for="apiKeyInput">ANTHROPIC API KEY</label>
+        <div class="secret-field">
+          <span class="field-leading-icon" id="keyIcon"></span>
+          <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-api03-…">
+          <button class="reveal-button" id="revealKeyButton" type="button" aria-label="Anahtarı göster"></button>
+        </div>
+        <div class="field-caption"><span id="keyCaptionIcon"></span><span>Anahtarın cihazında saklanır; bizim sunucularımıza gönderilmez.</span></div>
+
+        <label class="field-label model-label" for="modelInput">MODEL KİMLİĞİ</label>
+        <div class="model-field"><span class="model-field-dot"></span><input id="modelInput" type="text" autocomplete="off" spellcheck="false" value="claude-opus-5-5"><span class="model-field-caption">Claude Opus 5.5</span></div>
+        <div class="field-caption model-caption">Model kimliği hesabında etkin olmalıdır. Gerekirse Anthropic'in verdiği model kimliğini buradan düzenle.</div>
+
+        <div class="modal-error" id="settingsError" role="alert" hidden></div>
+        <div class="modal-actions">
+          <button class="clear-key-button" id="clearKeyButton" type="button">Anahtarı sil</button>
+          <div class="modal-action-right"><button class="cancel-button" id="cancelSettingsButton" type="button">Vazgeç</button><button class="save-button" type="submit"><span id="saveIcon"></span><span>Kaydet</span></button></div>
+        </div>
+      </form>
+      <div class="modal-privacy"><span id="privacyIcon"></span><span>Bu sayfa API anahtarını bir sunucuya iletmez. API isteği tarayıcından doğrudan api.anthropic.com adresine yapılır.</span></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-icon" id="toastIcon"></span><span id="toastText"></span></div>
+</body>
 </html>
