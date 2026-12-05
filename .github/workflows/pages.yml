@@ -28,13 +28,14 @@ jobs:
         uses: actions/checkout@v4
       - name: Pages ayarlarını doğrula
         uses: actions/configure-pages@v5
-      - name: Yalnızca sohbet uygulamasını yükle
+      - name: Yalnızca sohbet uygulamasını hazırla
+        run: |
+          mkdir -p _site
+          cp index.html styles.css app.js _site/
+      - name: Sohbet uygulamasını yükle
         uses: actions/upload-pages-artifact@v3
         with:
-          path: |
-            index.html
-            styles.css
-            app.js
+          path: _site
       - name: GitHub Pages'e yayınla
         id: deployment
         uses: actions/deploy-pages@v4
