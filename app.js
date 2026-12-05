@@ -1,8 +1,10 @@
 (() => {
   'use strict';
 
-  const API_ENDPOINT = 'https://api.anthropic.com/v1/messages';
+  const DEFAULT_BASE_URL = 'https://aiapi.mertali.me';
   const KEY_STORAGE = 'cekilis.anthropicApiKey';
+  const BASE_URL_STORAGE = 'cekilis.anthropicBaseUrl';
+  const AUTH_MODE_STORAGE = 'cekilis.anthropicAuthMode';
   const MODEL_STORAGE = 'cekilis.anthropicModel';
   const DEFAULT_MODEL = 'claude-opus-5-5';
   const MAX_FILE_BYTES = 12 * 1024 * 1024;
@@ -27,6 +29,7 @@
     'eye-off': '<path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.4 0 2.7-.4 3.8-1"/>',
     key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8-8L22 7.4l-2 2 1.6 1.6-2.5 2.5-1.6-1.6-4 4"/>',
     lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20"/>',
     shield: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
     check: '<path d="m5 12 4 4L19 6"/>',
     copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
@@ -56,6 +59,9 @@
   }
 
   let apiKey = getStored(KEY_STORAGE);
+  let apiBaseUrl = getStored(BASE_URL_STORAGE, DEFAULT_BASE_URL) || DEFAULT_BASE_URL;
+  let authMode = getStored(AUTH_MODE_STORAGE, 'bearer') === 'bearer' ? 'bearer' : 'api-key';
+  let authModeManuallySet = false;
   let modelId = getStored(MODEL_STORAGE, DEFAULT_MODEL) || DEFAULT_MODEL;
   let activeSessionId = '';
   let sessions = [];
@@ -105,6 +111,9 @@
     setIcon('dropIcon', 'upload');
     setIcon('attachIcon', 'paperclip');
     setIcon('modalMark', 'spark');
+    setIcon('baseUrlIcon', 'globe');
+    setIcon('baseUrlCaptionIcon', 'shield');
+    setIcon('authModeIcon', 'lock');
     setIcon('keyIcon', 'key');
     setIcon('keyCaptionIcon', 'shield');
     setIcon('privacyIcon', 'lock');
@@ -223,9 +232,51 @@
     const connected = Boolean(apiKey.trim());
     const button = $('#apiStatusButton');
     button.classList.toggle('connected', connected);
-    $('#apiStatusText').textContent = connected ? 'Anahtar hazır' : 'API key ekle';
-    $('#sidebarKeyStatus').textContent = connected ? 'Bağlantı hazır' : 'API anahtarı ekle';
+    $('#apiStatusText').textContent = connected ? 'Token hazır' : 'API ayarla';
+    $('#sidebarKeyStatus').textContent = connected ? 'Bağlantı hazır' : 'API adresi ve token ekle';
     $('#setupCard').hidden = connected;
+  }
+
+  function suggestedAuthMode(baseUrl) {
+    try {
+      return new URL(baseUrl).hostname.toLowerCase() === 'api.anthropic.com' ? 'api-key' : 'bearer';
+    } catch { return 'api-key'; }
+  }
+
+  function updateAuthModeUI() {
+    const bearer = $('#authModeSelect').value === 'bearer';
+    $('#tokenFieldLabel').textContent = bearer ? 'BEARER AUTH TOKEN' : 'ANTHROPIC API KEY';
+    $('#apiKeyInput').placeholder = bearer ? 'sk-ai-…' : 'sk-ant-api03-…';
+    $('#keyCaptionText').textContent = bearer
+      ? 'ANTHROPIC_AUTH_TOKEN değerini buraya yapıştır. Token seçtiğin Base URL’e gönderilir.'
+      : 'Anahtar yalnızca bu tarayıcıda saklanır; API isteği seçtiğin adrese gider.';
+    $('#authModeCaption').textContent = bearer
+      ? 'Sağlayıcın Claude Code ayarında ANTHROPIC_AUTH_TOKEN veriyorsa Bearer token seç.'
+      : 'Resmî Anthropic API anahtarı x-api-key başlığıyla gönderilir.';
+  }
+
+  function normalizeBaseUrl(value) {
+    const raw = String(value || '').trim();
+    if (!raw) throw new Error('API Base URL alanını doldur.');
+    let parsed;
+    try { parsed = new URL(raw); }
+    catch { throw new Error('Geçerli bir Base URL gir. Örnek: https://aiapi.mertali.me'); }
+    const localHttp = parsed.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname);
+    if (parsed.protocol !== 'https:' && !localHttp) throw new Error('Güvenlik için Base URL https:// ile başlamalıdır.');
+    if (parsed.username || parsed.password || parsed.search || parsed.hash) throw new Error('Base URL içinde kullanıcı bilgisi, query veya # bölümü kullanma.');
+    return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, '');
+  }
+
+  function messagesEndpoint(baseUrl) {
+    const base = baseUrl.trim().replace(/\/+$/, '');
+    if (/\/v1\/messages$/i.test(base) || /\/messages$/i.test(base)) return base;
+    if (/\/v1$/i.test(base)) return `${base}/messages`;
+    return `${base}/v1/messages`;
+  }
+
+  function isOfficialAnthropicBase(baseUrl) {
+    try { return new URL(baseUrl).hostname.toLowerCase() === 'api.anthropic.com'; }
+    catch { return false; }
   }
 
   function updateSendButton() {
@@ -606,13 +657,17 @@
 
   function openSettings() {
     $('#apiKeyInput').value = apiKey;
+    $('#apiBaseUrlInput').value = apiBaseUrl;
+    $('#authModeSelect').value = authMode;
     $('#modelInput').value = modelId;
+    authModeManuallySet = false;
+    updateAuthModeUI();
     $('#settingsError').hidden = true;
     $('#settingsError').textContent = '';
     $('#apiKeyInput').type = 'password';
     setIcon('revealKeyButton', 'eye');
     $('#settingsModal').hidden = false;
-    window.setTimeout(() => $('#apiKeyInput').focus(), 30);
+    window.setTimeout(() => $('#apiBaseUrlInput').focus(), 30);
   }
 
   function closeSettings() {
@@ -715,7 +770,7 @@
   ].join('\n');
 
   function apiErrorFromResponse(payload, status) {
-    const message = payload?.error?.message || payload?.message || `Anthropic API isteği başarısız oldu (HTTP ${status}).`;
+    const message = payload?.error?.message || payload?.message || `API isteği başarısız oldu (HTTP ${status}).`;
     return new Error(message);
   }
 
@@ -729,7 +784,7 @@
         return error;
       }
     }
-    return new Error(`Anthropic API isteği başarısız oldu (HTTP ${response.status}).`);
+    return new Error(`API isteği başarısız oldu (HTTP ${response.status}).`);
   }
 
   async function consumeEventStream(response, onText) {
@@ -773,14 +828,14 @@
     if (lower.includes('model') && (lower.includes('not_found') || lower.includes('not found') || lower.includes('does not exist'))) {
       return `${raw} Ayarlar bölümünden hesabında etkin olan Claude model kimliğini kontrol et.`;
     }
-    if (lower.includes('authentication') || lower.includes('invalid x-api-key') || lower.includes('api key') || lower.includes('unauthorized')) {
-      return `${raw} API anahtarını ve Anthropic hesabındaki API erişimini kontrol et.`;
+    if (lower.includes('authentication') || lower.includes('invalid x-api-key') || lower.includes('api key') || lower.includes('unauthorized') || lower.includes('invalid token')) {
+      return `${raw} Base URL ile doğrulama biçimini (x-api-key veya Bearer) sağlayıcının verdiği ayarlarla eşleştir; tokenı/anahtarı kontrol et.`;
     }
     if (lower.includes('rate_limit') || lower.includes('rate limit') || lower.includes('overloaded')) {
       return `${raw} Biraz bekleyip yeniden deneyebilirsin.`;
     }
     if (error instanceof TypeError || lower.includes('failed to fetch') || lower.includes('networkerror')) {
-      return 'Anthropic API’sine bağlanılamadı. İnternet bağlantını ve tarayıcının doğrudan API erişimini kontrol et.';
+      return 'API sağlayıcısına bağlanılamadı. Base URL, internet bağlantısı ve sağlayıcının tarayıcıdan gelen CORS isteklerine izin verip vermediğini kontrol et.';
     }
     return raw;
   }
@@ -790,7 +845,7 @@
       activeController = null;
       isSending = false;
       openSettings();
-      showToast('Sohbete devam etmek için API anahtarını ekle.', 'key');
+      showToast('Sohbete devam etmek için API tokenını/anahtarını ekle.', 'key');
       updateSendButton();
       renderApp();
       return;
@@ -806,15 +861,19 @@
       .map((message) => ({ role: message.role, content: message.role === 'user' ? message.blocks : message.text }));
 
     try {
-      const response = await fetch(API_ENDPOINT, {
+      const baseUrl = normalizeBaseUrl(apiBaseUrl);
+      const headers = {
+        'content-type': 'application/json',
+        'anthropic-version': '2023-06-01',
+      };
+      if (authMode === 'bearer') headers.authorization = `Bearer ${apiKey.trim()}`;
+      else headers['x-api-key'] = apiKey.trim();
+      if (isOfficialAnthropicBase(baseUrl)) headers['anthropic-dangerous-direct-browser-access'] = 'true';
+
+      const response = await fetch(messagesEndpoint(baseUrl), {
         method: 'POST',
         signal: activeController.signal,
-        headers: {
-          'content-type': 'application/json',
-          'x-api-key': apiKey.trim(),
-          'anthropic-version': '2023-06-01',
-          'anthropic-dangerous-direct-browser-access': 'true',
-        },
+        headers,
         body: JSON.stringify({
           model: modelId.trim() || DEFAULT_MODEL,
           max_tokens: 8192,
@@ -852,7 +911,7 @@
     if (isSending) return;
     if (!apiKey.trim()) {
       openSettings();
-      showToast('Yeniden denemek için API anahtarını ekle.', 'key');
+      showToast('Yeniden denemek için API tokenını/anahtarını ekle.', 'key');
       return;
     }
     const session = getActiveSession();
@@ -874,7 +933,7 @@
     if (!text && !selected.length) return;
     if (!apiKey.trim()) {
       openSettings();
-      showToast('Önce Anthropic API anahtarını ekle.', 'key');
+      showToast('Önce API adresi ve token/anahtar bilgilerini ekle.', 'key');
       return;
     }
 
@@ -947,25 +1006,49 @@
     $('#sidebarClose').addEventListener('click', closeMobileSidebar);
     $('#mobileShade').addEventListener('click', closeMobileSidebar);
 
+    $('#apiBaseUrlInput').addEventListener('change', () => {
+      if (!authModeManuallySet) $('#authModeSelect').value = suggestedAuthMode($('#apiBaseUrlInput').value);
+      updateAuthModeUI();
+    });
+    $('#authModeSelect').addEventListener('change', () => {
+      authModeManuallySet = true;
+      updateAuthModeUI();
+    });
+
     $('#settingsForm').addEventListener('submit', (event) => {
       event.preventDefault();
       const newKey = $('#apiKeyInput').value.trim();
       const newModel = $('#modelInput').value.trim() || DEFAULT_MODEL;
       const errorBox = $('#settingsError');
+      let newBaseUrl;
+      try { newBaseUrl = normalizeBaseUrl($('#apiBaseUrlInput').value); }
+      catch (error) {
+        errorBox.textContent = error.message;
+        errorBox.hidden = false;
+        $('#apiBaseUrlInput').focus();
+        return;
+      }
+      const newAuthMode = authModeManuallySet
+        ? ($('#authModeSelect').value === 'bearer' ? 'bearer' : 'api-key')
+        : (newBaseUrl !== apiBaseUrl ? suggestedAuthMode(newBaseUrl) : authMode);
       if (!newKey) {
-        errorBox.textContent = 'Devam etmek için Anthropic API anahtarını gir.';
+        errorBox.textContent = newAuthMode === 'bearer' ? 'Devam etmek için Bearer token değerini gir.' : 'Devam etmek için API anahtarını gir.';
         errorBox.hidden = false;
         $('#apiKeyInput').focus();
         return;
       }
       apiKey = newKey;
+      apiBaseUrl = newBaseUrl;
+      authMode = newAuthMode;
       modelId = newModel;
       const savedKey = setStored(KEY_STORAGE, apiKey);
+      const savedBaseUrl = setStored(BASE_URL_STORAGE, apiBaseUrl);
+      const savedAuthMode = setStored(AUTH_MODE_STORAGE, authMode);
       const savedModel = setStored(MODEL_STORAGE, modelId);
-      if (!savedKey || !savedModel) {
+      if (!savedKey || !savedBaseUrl || !savedAuthMode || !savedModel) {
         showToast('Ayarlar bu tarayıcıda kalıcı saklanamadı; bu oturumda kullanılacak.', 'alert');
       } else {
-        showToast('API ayarların bu tarayıcıya kaydedildi.', 'check');
+        showToast('API bağlantı ayarların bu tarayıcıya kaydedildi.', 'check');
       }
       closeSettings();
       renderApp();
@@ -977,7 +1060,7 @@
       $('#apiKeyInput').value = '';
       $('#settingsError').hidden = true;
       renderApp();
-      showToast('API anahtarı bu tarayıcıdan silindi.', 'check');
+      showToast('API tokenı bu tarayıcıdan silindi.', 'check');
     });
 
     $('#revealKeyButton').addEventListener('click', () => {

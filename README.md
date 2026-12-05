@@ -1,6 +1,6 @@
 # Claude · Opus 5.5
 
-Anthropic Messages API'ye doğrudan tarayıcıdan bağlanan, Türkçe ve duyarlı bir sohbet arayüzü. Uygulama sunucusu veya derleme adımı gerekmez.
+Anthropic Messages API'ye veya Anthropic uyumlu bir sağlayıcıya doğrudan tarayıcıdan bağlanan, Türkçe ve duyarlı bir sohbet arayüzü. Uygulama sunucusu veya derleme adımı gerekmez.
 
 ## Yerelde çalıştırma
 
@@ -10,7 +10,7 @@ Depoyu HTTP üzerinden sunun (`index.html` dosyasını `file://` olarak açmayı
 python3 -m http.server 8000 --bind 0.0.0.0
 ```
 
-Ardından `http://localhost:8000` adresini açıp **API ayarları** bölümüne Anthropic API anahtarınızı girin. Varsayılan model kimliği `claude-opus-5-5`'tir; hesabınızda etkin olan farklı bir model kimliğini aynı bölümden girebilirsiniz.
+Ardından `http://localhost:8000` adresini açıp **API ayarları** bölümüne tokenınızı girin. Varsayılan Base URL `https://aiapi.mertali.me`, doğrulama biçimi Bearer token, model kimliği `claude-opus-5-5`'tir; bu, Mert AI API ayarlarıyla eşleşir. Sağlayıcının verdiği `sk-ai-…` tokenını `ANTHROPIC_AUTH_TOKEN` alanına yapıştırın. Base URL'e `/v1` eklemeyin. Resmî Anthropic API'sini kullanacaksanız Base URL'i `https://api.anthropic.com` yapıp `x-api-key` biçimini seçin.
 
 ## GitHub Pages
 
@@ -18,9 +18,10 @@ Ardından `http://localhost:8000` adresini açıp **API ayarları** bölümüne 
 
 ## API ve gizlilik
 
-- API anahtarı bu tarayıcının `localStorage` alanında saklanır. **Anahtarı sil** düğmesi anahtarı kaldırır.
-- İstekler tarayıcıdan doğrudan `https://api.anthropic.com/v1/messages` adresine gider. Uygulamanın anahtarı alan veya saklayan bir sunucusu yoktur.
-- API kullanımı Anthropic hesabınız üzerinden ücretlendirilebilir. Güvenmediğiniz cihazlarda API anahtarı kullanmayın.
+- Token/anahtar ve bağlantı ayarları bu tarayıcının `localStorage` alanında saklanır. **Anahtarı sil** düğmesi tokenı kaldırır.
+- İstekler tarayıcıdan doğrudan seçtiğiniz Base URL'e gider. Uygulamanın tokenı alan veya saklayan bir sunucusu yoktur.
+- Üçüncü taraf proxy seçerseniz tokenınız o sağlayıcıya iletilir ve kullanım o sağlayıcının hesabına göre ücretlendirilebilir. Güvenmediğiniz sağlayıcı veya cihazlarda token kullanmayın.
+- Proxy doğrudan tarayıcı isteklerine izin vermiyorsa CORS hatası alınabilir; bu durumda proxy sağlayıcısının CORS desteği gerekir.
 - Sohbetler yalnızca açık tarayıcı oturumu boyunca bellekte tutulur; sayfa yenilendiğinde sohbet geçmişi silinir.
 
 ## Dosyalar
