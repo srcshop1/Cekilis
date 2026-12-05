@@ -14,7 +14,7 @@ Ardından `http://localhost:8000` adresini açıp **API ayarları** bölümüne 
 
 ## GitHub Pages
 
-`.github/workflows/pages.yml`, `main` ve bu çalışma branch'ine push edildiğinde yalnızca `index.html`, `styles.css` ve `app.js` dosyalarını yayımlar. Böylece eski uygulama dosyaları yeni Pages çıktısına karışmaz.
+`.github/workflows/pages.yml`, `main`, bu çalışma branch'i ve mevcut Pages yayın branch'ine push edildiğinde tetiklenir. Yalnızca `index.html`, `styles.css` ve `app.js` dosyalarını yayımlar; eski uygulama dosyaları Pages çıktısına karışmaz.
 
 ## API ve gizlilik
 

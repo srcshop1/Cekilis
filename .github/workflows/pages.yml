@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - arena/3b6bf8c8-cekilis
+      - arena/bbd71fb9-cekilis
   workflow_dispatch:
 
 permissions:
