@@ -12,6 +12,10 @@ python3 -m http.server 8000 --bind 0.0.0.0
 
 Ardından `http://localhost:8000` adresini açıp **API ayarları** bölümüne Anthropic API anahtarınızı girin. Varsayılan model kimliği `claude-opus-5-5`'tir; hesabınızda etkin olan farklı bir model kimliğini aynı bölümden girebilirsiniz.
 
+## GitHub Pages
+
+`.github/workflows/pages.yml`, `main` ve bu çalışma branch'ine push edildiğinde yalnızca `index.html`, `styles.css` ve `app.js` dosyalarını yayımlar. Böylece eski uygulama dosyaları yeni Pages çıktısına karışmaz.
+
 ## API ve gizlilik
 
 - API anahtarı bu tarayıcının `localStorage` alanında saklanır. **Anahtarı sil** düğmesi anahtarı kaldırır.

@@ -1,0 +1,39 @@
+name: Claude sohbetini GitHub Pages'e yayınla
+
+on:
+  push:
+    branches:
+      - main
+      - arena/3b6bf8c8-cekilis
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Kaynak kodu al
+        uses: actions/checkout@v4
+      - name: Pages ayarlarını doğrula
+        uses: actions/configure-pages@v5
+      - name: Yalnızca sohbet uygulamasını yükle
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: |
+            index.html
+            styles.css
+            app.js
+      - name: GitHub Pages'e yayınla
+        id: deployment
+        uses: actions/deploy-pages@v4
