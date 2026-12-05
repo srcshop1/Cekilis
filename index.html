@@ -39,11 +39,11 @@
 
       <div class="sidebar-local-note">
         <span class="local-note-icon" id="localNoteIcon"></span>
-        <span>Mesajların doğrudan Anthropic'e gönderilir.</span>
+        <span>Mesajların seçtiğin API sağlayıcısına gönderilir.</span>
       </div>
       <button class="settings-nav" id="settingsButton" type="button">
         <span class="settings-nav-icon" id="settingsNavIcon"></span>
-        <span class="settings-nav-copy"><strong>API ayarları</strong><small id="sidebarKeyStatus">API anahtarı ekle</small></span>
+        <span class="settings-nav-copy"><strong>API ayarları</strong><small id="sidebarKeyStatus">API bağlantısı kur</small></span>
         <span class="settings-nav-arrow" id="settingsArrow"></span>
       </button>
       <div class="sidebar-version">KİŞİSEL ÇALIŞMA ALANIN</div>
@@ -76,8 +76,8 @@
 
             <div class="setup-card" id="setupCard">
               <div class="setup-icon" id="setupIcon"></div>
-              <div class="setup-copy"><strong>Önce API anahtarını ekle</strong><span>Kendi Anthropic hesabınla güvenli şekilde sohbete başla.</span></div>
-              <button class="setup-action" id="setupButton" type="button">Anahtar ekle <span id="setupArrow"></span></button>
+              <div class="setup-copy"><strong>Önce API erişimini ayarla</strong><span>Anthropic'i ya da uyumlu bir API sağlayıcısını bağla.</span></div>
+              <button class="setup-action" id="setupButton" type="button">Bağlan <span id="setupArrow"></span></button>
             </div>
 
             <div class="suggestion-heading">BİR YERDEN BAŞLA</div>
@@ -103,7 +103,7 @@
                 <span class="suggestion-arrow" id="cardArrow4"></span>
               </button>
             </div>
-            <div class="welcome-footnote"><span class="footnote-shield" id="shieldIcon"></span><span>Anahtarın bu tarayıcıda saklanır. Sohbetler doğrudan Anthropic API'sine gönderilir.</span></div>
+            <div class="welcome-footnote"><span class="footnote-shield" id="shieldIcon"></span><span>Token bu tarayıcıda saklanır. Sohbetler seçtiğin API adresine doğrudan gönderilir.</span></div>
           </div>
         </div>
 
@@ -142,16 +142,33 @@
       <div class="modal-heading">
         <div class="modal-eyebrow">BAĞLANTI AYARLARI</div>
         <h2 id="settingsTitle">Kendi anahtarın,<br><em>kendi alanın.</em></h2>
-        <p>Anthropic API anahtarını ekle. Anahtar bu tarayıcıda kalır ve yalnızca Anthropic'e istek gönderirken kullanılır.</p>
+        <p>Anthropic'i ya da Anthropic uyumlu bir API sağlayıcısını bağla. Bilgiler bu tarayıcıda saklanır ve seçtiğin adrese gönderilir.</p>
       </div>
       <form id="settingsForm">
-        <label class="field-label" for="apiKeyInput">ANTHROPIC API KEY</label>
+        <label class="field-label" for="apiBaseUrlInput">API BASE URL</label>
+        <div class="secret-field">
+          <span class="field-leading-icon" id="baseUrlIcon"></span>
+          <input id="apiBaseUrlInput" type="url" autocomplete="url" spellcheck="false" placeholder="https://aiapi.mertali.me" value="https://aiapi.mertali.me">
+        </div>
+        <div class="field-caption"><span id="baseUrlCaptionIcon"></span><span>Örnek: https://aiapi.mertali.me — sonuna /v1 ekleme; uygulama endpoint'i kendisi tamamlar.</span></div>
+
+        <label class="field-label model-label" for="authModeSelect">KİMLİK DOĞRULAMA</label>
+        <div class="secret-field select-field">
+          <span class="field-leading-icon" id="authModeIcon"></span>
+          <select id="authModeSelect" aria-label="API kimlik doğrulama biçimi">
+            <option value="api-key">Anthropic API key · x-api-key</option>
+            <option value="bearer">Bearer token · ANTHROPIC_AUTH_TOKEN</option>
+          </select>
+        </div>
+        <div class="field-caption" id="authModeCaption">Resmî Anthropic API'si için x-api-key kullanılır. Proxy sağlayıcın farklı bir yöntem belirtiyorsa seç.</div>
+
+        <label class="field-label model-label" id="tokenFieldLabel" for="apiKeyInput">ANTHROPIC API KEY</label>
         <div class="secret-field">
           <span class="field-leading-icon" id="keyIcon"></span>
           <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-api03-…">
-          <button class="reveal-button" id="revealKeyButton" type="button" aria-label="Anahtarı göster"></button>
+          <button class="reveal-button" id="revealKeyButton" type="button" aria-label="Tokenı göster"></button>
         </div>
-        <div class="field-caption"><span id="keyCaptionIcon"></span><span>Anahtarın cihazında saklanır; bizim sunucularımıza gönderilmez.</span></div>
+        <div class="field-caption"><span id="keyCaptionIcon"></span><span id="keyCaptionText">Anahtar yalnızca bu tarayıcıda saklanır; API isteği seçtiğin adrese gider.</span></div>
 
         <label class="field-label model-label" for="modelInput">MODEL KİMLİĞİ</label>
         <div class="model-field"><span class="model-field-dot"></span><input id="modelInput" type="text" autocomplete="off" spellcheck="false" value="claude-opus-5-5"><span class="model-field-caption">Claude Opus 5.5</span></div>
@@ -159,11 +176,11 @@
 
         <div class="modal-error" id="settingsError" role="alert" hidden></div>
         <div class="modal-actions">
-          <button class="clear-key-button" id="clearKeyButton" type="button">Anahtarı sil</button>
+          <button class="clear-key-button" id="clearKeyButton" type="button">Tokenı sil</button>
           <div class="modal-action-right"><button class="cancel-button" id="cancelSettingsButton" type="button">Vazgeç</button><button class="save-button" type="submit"><span id="saveIcon"></span><span>Kaydet</span></button></div>
         </div>
       </form>
-      <div class="modal-privacy"><span id="privacyIcon"></span><span>Bu sayfa API anahtarını bir sunucuya iletmez. API isteği tarayıcından doğrudan api.anthropic.com adresine yapılır.</span></div>
+      <div class="modal-privacy"><span id="privacyIcon"></span><span>Token bu sayfanın sunucusuna gitmez. İstek tarayıcından doğrudan yukarıdaki Base URL'e yapılır; üçüncü taraf proxy seçersen token o sağlayıcıya iletilir.</span></div>
     </section>
   </div>
 

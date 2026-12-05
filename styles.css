@@ -260,6 +260,10 @@ kbd { display: inline-flex; align-items: center; justify-content: center; paddin
 .secret-field input, .model-field input { flex: 1; min-width: 0; padding: 0; color: #3e3934; background: transparent; border: 0; outline: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; }
 .secret-field input::placeholder { color: #c0bab2; }
 .secret-field input:focus-visible, .model-field input:focus-visible { outline: none; }
+.select-field { position: relative; }
+.select-field select { flex: 1; width: 100%; min-width: 0; height: 100%; appearance: none; padding: 0 20px 0 0; color: #514a43; background: transparent; border: 0; outline: 0; cursor: pointer; font-size: 10px; }
+.select-field select:focus-visible { outline: none; }
+.select-field::after { position: absolute; right: 12px; top: 14px; width: 7px; height: 7px; content: ""; border-right: 1.5px solid #9a9288; border-bottom: 1.5px solid #9a9288; transform: rotate(45deg); pointer-events: none; }
 .reveal-button { display: grid; place-items: center; width: 25px; height: 25px; color: #9c958c; background: transparent; border: 0; border-radius: 5px; cursor: pointer; }
 .reveal-button:hover { color: #544c44; background: #f4f1ed; }
 .reveal-button svg { width: 15px; height: 15px; }
